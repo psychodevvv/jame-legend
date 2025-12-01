@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jame - Легенда Counter-Strike</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        :root {
+            --morning-calm-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --morning-calm-text: #ffffff;
+            --morning-calm-accent: #a8b3ff;
+            --morning-calm-secondary: #e0e7ff;
+            
+            --morning-focused-bg: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --morning-focused-text: #1a1a2e;
+            --morning-focused-accent: #00d4ff;
+            --morning-focused-secondary: #b8f0ff;
+            
+            --morning-inspired-bg: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --morning-inspired-text: #2d1b00;
+            --morning-inspired-accent: #ff6b9d;
+            --morning-inspired-secondary: #ffd9a0;
+            
+            --day-energetic-bg: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --day-energetic-text: #ffffff;
+            --day-energetic-accent: #ff416c;
+            --day-energetic-secondary: #ffb8d2;
+            
+            --day-confident-bg: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --day-confident-text: #0a0e27;
+            --day-confident-accent: #0abfff;
+            --day-confident-secondary: #b3e5fc;
+            
+            --day-playful-bg: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            --day-playful-text: #4a2c2a;
+            --day-playful-accent: #ff6b6b;
+            --day-playful-secondary: #ffe0d0;
+            
+            --evening-relaxed-bg: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);
+            --evening-relaxed-text: #2d1b4e;
+            --evening-relaxed-accent: #d4a5f3;
+            --evening-relaxed-secondary: #f5e1ff;
+            
+            --evening-thoughtful-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --evening-thoughtful-text: #ffffff;
+            --evening-thoughtful-accent: #9d7bea;
+            --evening-thoughtful-secondary: #cbb5f7;
+            
+            --evening-warm-bg: linear-gradient(135deg, #ff9a56 0%, #ff6a88 100%);
+            --evening-warm-text: #ffffff;
+            --evening-warm-accent: #ffb088;
+            --evening-warm-secondary: #ffd4c4;
+            
+            --night-mysterious-bg: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            --night-mysterious-text: #00ffff;
+            --night-mysterious-accent: #00d4ff;
+            --night-mysterious-secondary: #4dd0e1;
+            
+            --night-neon-bg: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            --night-neon-text: #00ff41;
+            --night-neon-accent: #ff00ff;
+            --night-neon-secondary: #00ffff;
+            
+            --night-deep-bg: linear-gradient(135deg, #000000 0%, #0a1929 50%, #1a237e 100%);
+            --night-deep-text: #b8c6db;
+            --night-deep-accent: #5e7ce2;
+            --night-deep-secondary: #8aa7ec;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            background: rgba(0, 0, 0, 0.3);
+            transition: all 0.5s ease;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .mood-selector {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .mood-btn {
+            padding: 0.6rem 1.2rem;
+            border: 2px solid currentColor;
+            background: rgba(255, 255, 255, 0.1);
+            color: inherit;
+            cursor: pointer;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .mood-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .mood-btn.active {
+            background: currentColor;
+            color: #000;
+            font-weight: bold;
+        }
+
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .animated-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .morning-bird {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            opacity: 0.6;
+        }
+
+        .morning-bird::before,
+        .morning-bird::after {
+            content: '';
+            position: absolute;
+            background: currentColor;
+            border-radius: 50%;
+        }
+
+        .morning-bird::before {
+            width: 15px;
+            height: 8px;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%) rotate(-20deg);
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        .morning-bird::after {
+            width: 15px;
+            height: 8px;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%) rotate(20deg);
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        .day-cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 100px;
+            opacity: 0.7;
+        }
+
+        .day-cloud::before,
+        .day-cloud::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+        }
+
+        .day-cloud::before {
+            width: 50px;
+            height: 50px;
+            top: -25px;
+            left: 10px;
+        }
+
+        .day-cloud::after {
+            width: 60px;
+            height: 60px;
+            top: -30px;
+            right: 10px;
+        }
+
+        .evening-star {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: currentColor;
+            border-radius: 50%;
+            box-shadow: 0 0 10px currentColor, 0 0 20px currentColor;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(0.8); }
+        }
+
+        .night-meteor {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: currentColor;
+            border-radius: 50%;
+            box-shadow: 0 0 10px 2px currentColor;
+        }
+
+        .night-meteor::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 80px;
+            height: 1px;
+            background: linear-gradient(90deg, currentColor, transparent);
+            transform-origin: left;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            animation: fadeInUp 1s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero h1 {
+            font-size: clamp(3rem, 8vw, 6rem);
+            margin-bottom: 1rem;
+            text-shadow: 0 0 30px currentColor;
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { text-shadow: 0 0 30px currentColor; }
+            50% { text-shadow: 0 0 60px currentColor, 0 0 90px currentColor; }
+        }
+
+        .hero p {
+            font-size: clamp(1.2rem, 3vw, 2rem);
+            opacity: 0.9;
+            letter-spacing: 4px;
+        }
+
+        .about {
+            padding: 5rem 5%;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .about-content {
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .about-text h2 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            margin-bottom: 2rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .about-text h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: currentColor;
+            animation: slideIn 0.8s ease;
+        }
+
+        @keyframes slideIn {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        .about-text p {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+            opacity: 0.9;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .stat-card {
+            padding: 2rem;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-card h3 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card p {
+            opacity: 0.8;
+        }
+
+        .achievements {
+            padding: 5rem 5%;
+            min-height: 100vh;
+        }
+
+        .achievements h2 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .achievement-card {
+            padding: 2.5rem;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .achievement-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .achievement-card:hover::before {
+            opacity: 1;
+        }
+
+        .achievement-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .achievement-card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .achievement-card .year {
+            font-size: 3rem;
+            font-weight: bold;
+            opacity: 0.3;
+            margin-bottom: 1rem;
+        }
+
+        .achievement-card p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        .gallery {
+            padding: 5rem 5%;
+            min-height: 100vh;
+        }
+
+        .gallery h2 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .gallery-item {
+            aspect-ratio: 1;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: all 0.4s ease;
+            cursor: pointer;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            max-width: 90%;
+            max-height: 90vh;
+            transform: scale(0.8);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(255, 255, 255, 0.3);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-content img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .modal-close-hint {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1rem;
+            letter-spacing: 2px;
+            animation: fadeInOut 2s ease-in-out infinite;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem 5%;
+            }
+
+            .mood-selector {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .about-content {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .achievements-grid,
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .achievements-grid,
+            .gallery-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease;
+        }
+
+        .scroll-reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">JAME</div>
+        <div class="mood-selector">
+            <span id="time-indicator"></span>
+            <button class="mood-btn active" data-mood="0">Настроение 1</button>
+            <button class="mood-btn" data-mood="1">Настроение 2</button>
+            <button class="mood-btn" data-mood="2">Настроение 3</button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="animated-bg" id="animatedBg"></div>
+        <div class="hero-content">
+            <h1>JAME</h1>
+            <p>ЛЕГЕНДА COUNTER-STRIKE</p>
+        </div>
+    </section>
+
+    <section class="about">
+        <div class="about-content scroll-reveal">
+            <div class="about-text">
+                <h2>О Игроке</h2>
+                <p>Джами «Jame» Али — российский профессиональный игрок в Counter-Strike, известный своим уникальным стилем игры и тактическим мышлением.</p>
+                <p>Его хладнокровие в критических ситуациях и способность принимать верные решения сделали его одним из самых узнаваемых игроков СНГ региона.</p>
+                <p>Выступая за команду Virtus.pro, Jame продемонстрировал высочайший уровень игры, став символом российского киберспорта.</p>
+            </div>
+            <div class="stats">
+                <div class="stat-card">
+                    <h3>1.15</h3>
+                    <p>Средний рейтинг</p>
+                </div>
+                <div class="stat-card">
+                    <h3>0.72</h3>
+                    <p>K/D Ratio</p>
+                </div>
+                <div class="stat-card">
+                    <h3>75%</h3>
+                    <p>Процент побед</p>
+                </div>
+                <div class="stat-card">
+                    <h3>AWP</h3>
+                    <p>Основное оружие</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="achievements">
+        <h2 class="scroll-reveal">Достижения</h2>
+        <div class="achievements-grid">
+            <div class="achievement-card scroll-reveal">
+                <div class="year">2019</div>
+                <h3>🏆 DreamHack Masters</h3>
+                <p>Победа на крупном международном турнире, где команда показала выдающуюся игру и тактическую подготовку.</p>
+            </div>
+            <div class="achievement-card scroll-reveal">
+                <div class="year">2020</div>
+                <h3>🥇 IEM Katowice</h3>
+                <p>Выход в плей-офф одного из самых престижных турниров года, демонстрация высочайшего уровня игры.</p>
+            </div>
+            <div class="achievement-card scroll-reveal">
+                <div class="year">2021</div>
+                <h3>⭐ Top 20 HLTV</h3>
+                <p>Попадание в список лучших игроков мира по версии HLTV, признание игровых достижений.</p>
+            </div>
+            <div class="achievement-card scroll-reveal">
+                <div class="year">2022</div>
+                <h3>🎯 PGL Major</h3>
+                <p>Участие в Major турнире, где команда продемонстрировала выдающиеся результаты и тактическое мастерство.</p>
+            </div>
+            <div class="achievement-card scroll-reveal">
+                <div class="year">2023</div>
+                <h3>💎 ESL Pro League</h3>
+                <p>Сильное выступление в одной из самых престижных лиг Counter-Strike, закрепление статуса топ-игрока.</p>
+            </div>
+            <div class="achievement-card scroll-reveal">
+                <div class="year">2024</div>
+                <h3>🌟 BLAST Premier</h3>
+                <p>Продолжение успешных выступлений на международной арене, поддержание высочайшего уровня игры.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="gallery">
+        <h2 class="scroll-reveal">Галерея</h2>
+        <div class="gallery-grid">
+            <div class="gallery-item scroll-reveal">
+              <img src="./assets/jame1.webp" alt="">
+            </div>
+            <div class="gallery-item scroll-reveal">
+              <img src="./assets/jame2.png" alt="">
+            </div>
+            <div class="gallery-item scroll-reveal">
+              <img src="./assets/jame3.webp" alt="">
+            </div>
+            <div class="gallery-item scroll-reveal">
+              <img src="./assets/jame4.webp" alt="">
+            </div>
+            <div class="gallery-item scroll-reveal">
+              <img src="./assets/jame5.jpg" alt="">
+            </div>
+            <div class="gallery-item scroll-reveal">
+              <img src="./assets/jame6.jpg" alt="">
+            </div>
+        </div>
+    </section>
+
+    <div class="modal-overlay" id="photoModal">
+        <div class="modal-content">
+            <img id="modalImage" src="" alt="Увеличенное фото">
+        </div>
+        <div class="modal-close-hint">Нажмите в любое место для закрытия</div>
+    </div>
+
+    <script>
+        function getTimeOfDay() {
+            const hour = new Date().getHours();
+            if (hour >= 6 && hour < 12) return 'morning';
+            if (hour >= 12 && hour < 18) return 'day';
+            if (hour >= 18 && hour < 22) return 'evening';
+            return 'night';
+        }
+
+        const moodNames = {
+            morning: ['Спокойное', 'Сфокусированное', 'Вдохновлённое'],
+            day: ['Энергичное', 'Уверенное', 'Игривое'],
+            evening: ['Расслабленное', 'Задумчивое', 'Тёплое'],
+            night: ['Загадочное', 'Неоновое', 'Глубокое']
+        };
+
+        const animationParams = {
+            morning: [
+                { speed: 25, count: 8, size: 1 },
+                { speed: 15, count: 12, size: 1.2 },
+                { speed: 10, count: 15, size: 1.5 }
+            ],
+            day: [
+                { speed: 50, count: 5, size: 1 },
+                { speed: 35, count: 7, size: 1.3 },
+                { speed: 60, count: 8, size: 0.8 }
+            ],
+            evening: [
+                { speed: 4, count: 40, size: 1 },
+                { speed: 3, count: 30, size: 1.2 },
+                { speed: 5, count: 50, size: 0.8 }
+            ],
+            night: [
+                { speed: 8, count: 6, size: 1 },
+                { speed: 5, count: 10, size: 1.3 },
+                { speed: 10, count: 8, size: 0.9 }
+            ]
+        };
+
+        function createAnimatedBackground(timeOfDay, moodIndex) {
+            const container = document.getElementById('animatedBg');
+            container.innerHTML = '';
+            
+            const params = animationParams[timeOfDay][moodIndex];
+            
+            if (timeOfDay === 'morning') {
+                for (let i = 0; i < params.count; i++) {
+                    const bird = document.createElement('div');
+                    bird.className = 'morning-bird';
+                    bird.style.top = Math.random() * 50 + '%';
+                    bird.style.left = -50 + 'px';
+                    bird.style.transform = `scale(${params.size})`;
+                    
+                    const duration = params.speed + Math.random() * 10;
+                    const delay = Math.random() * 10;
+                    
+                    bird.style.animation = `flyBird ${duration}s linear ${delay}s infinite`;
+                    container.appendChild(bird);
+                }
+            } else if (timeOfDay === 'day') {
+                for (let i = 0; i < params.count; i++) {
+                    const cloud = document.createElement('div');
+                    cloud.className = 'day-cloud';
+                    cloud.style.width = 80 * params.size + 'px';
+                    cloud.style.height = 40 * params.size + 'px';
+                    cloud.style.top = Math.random() * 60 + '%';
+                    cloud.style.left = -150 + 'px';
+                    
+                    const duration = params.speed + Math.random() * 20;
+                    const delay = Math.random() * 15;
+                    
+                    cloud.style.animation = `floatCloud ${duration}s linear ${delay}s infinite`;
+                    container.appendChild(cloud);
+                }
+            } else if (timeOfDay === 'evening') {
+                for (let i = 0; i < params.count; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'evening-star';
+                    star.style.top = Math.random() * 100 + '%';
+                    star.style.left = Math.random() * 100 + '%';
+                    star.style.transform = `scale(${params.size})`;
+                    
+                    const delay = Math.random() * params.speed;
+                    star.style.animationDelay = delay + 's';
+                    star.style.animationDuration = params.speed + 's';
+                    
+                    container.appendChild(star);
+                }
+            } else if (timeOfDay === 'night') {
+                for (let i = 0; i < params.count; i++) {
+                    const meteor = document.createElement('div');
+                    meteor.className = 'night-meteor';
+                    meteor.style.top = Math.random() * 50 + '%';
+                    meteor.style.right = -100 + 'px';
+                    meteor.style.transform = `scale(${params.size})`;
+                    
+                    const duration = params.speed + Math.random() * 5;
+                    const delay = Math.random() * 15;
+                    
+                    meteor.style.animation = `shootMeteor ${duration}s linear ${delay}s infinite`;
+                    container.appendChild(meteor);
+                }
+            }
+        }
+
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes flyBird {
+                0% { left: -50px; }
+                100% { left: calc(100% + 50px); }
+            }
+            
+            @keyframes floatCloud {
+                0% { left: -150px; }
+                100% { left: calc(100% + 150px); }
+            }
+            
+            @keyframes shootMeteor {
+                0% { 
+                    right: -100px;
+                    top: var(--start-top, 20%);
+                }
+                100% { 
+                    right: calc(100% + 100px);
+                    top: calc(var(--start-top, 20%) + 30%);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        function applyTheme(timeOfDay, moodIndex) {
+            const themes = {
+                morning: [
+                    { bg: 'var(--morning-calm-bg)', text: 'var(--morning-calm-text)', accent: 'var(--morning-calm-accent)' },
+                    { bg: 'var(--morning-focused-bg)', text: 'var(--morning-focused-text)', accent: 'var(--morning-focused-accent)' },
+                    { bg: 'var(--morning-inspired-bg)', text: 'var(--morning-inspired-text)', accent: 'var(--morning-inspired-accent)' }
+                ],
+                day: [
+                    { bg: 'var(--day-energetic-bg)', text: 'var(--day-energetic-text)', accent: 'var(--day-energetic-accent)' },
+                    { bg: 'var(--day-confident-bg)', text: 'var(--day-confident-text)', accent: 'var(--day-confident-accent)' },
+                    { bg: 'var(--day-playful-bg)', text: 'var(--day-playful-text)', accent: 'var(--day-playful-secondary)' }
+                ],
+                evening: [
+                    { bg: 'var(--evening-relaxed-bg)', text: 'var(--evening-relaxed-text)', accent: 'var(--evening-relaxed-accent)' },
+                    { bg: 'var(--evening-thoughtful-bg)', text: 'var(--evening-thoughtful-text)', accent: 'var(--evening-thoughtful-accent)' },
+                    { bg: 'var(--evening-warm-bg)', text: 'var(--evening-warm-text)', accent: 'var(--evening-warm-accent)' }
+                ],
+                night: [
+                    { bg: 'var(--night-mysterious-bg)', text: 'var(--night-mysterious-text)', accent: 'var(--night-mysterious-accent)' },
+                    { bg: 'var(--night-neon-bg)', text: 'var(--night-neon-text)', accent: 'var(--night-neon-accent)' },
+                    { bg: 'var(--night-deep-bg)', text: 'var(--night-deep-text)', accent: 'var(--night-deep-accent)' }
+                ]
+            };
+
+            const theme = themes[timeOfDay][moodIndex];
+            document.body.style.background = theme.bg;
+            document.body.style.color = theme.text;
+
+            const cards = document.querySelectorAll('.stat-card, .achievement-card, .gallery-item');
+            cards.forEach(card => {
+                card.style.borderColor = theme.accent;
+            });
+        }
+
+        function updateMoodButtons(timeOfDay) {
+            const buttons = document.querySelectorAll('.mood-btn');
+            const names = moodNames[timeOfDay];
+            buttons.forEach((btn, index) => {
+                btn.textContent = names[index];
+            });
+        }
+
+        function updateTimeIndicator(timeOfDay) {
+            const indicator = document.getElementById('time-indicator');
+            const timeNames = {
+                morning: '🌅 Утро',
+                day: '☀️ День',
+                evening: '🌆 Вечер',
+                night: '🌙 Ночь'
+            };
+            indicator.textContent = timeNames[timeOfDay];
+        }
+
+        let currentTimeOfDay = getTimeOfDay();
+        let currentMood = 0;
+
+        updateTimeIndicator(currentTimeOfDay);
+        updateMoodButtons(currentTimeOfDay);
+        applyTheme(currentTimeOfDay, currentMood);
+        createAnimatedBackground(currentTimeOfDay, currentMood);
+
+        document.querySelectorAll('.mood-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentMood = parseInt(btn.dataset.mood);
+                applyTheme(currentTimeOfDay, currentMood);
+                createAnimatedBackground(currentTimeOfDay, currentMood);
+            });
+        });
+
+        setInterval(() => {
+            const newTimeOfDay = getTimeOfDay();
+            if (newTimeOfDay !== currentTimeOfDay) {
+                currentTimeOfDay = newTimeOfDay;
+                updateTimeIndicator(currentTimeOfDay);
+                updateMoodButtons(currentTimeOfDay);
+                applyTheme(currentTimeOfDay, currentMood);
+                createAnimatedBackground(currentTimeOfDay, currentMood);
+            }
+        }, 60000);
+
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.scroll-reveal').forEach(el => observer.observe(el));
+
+        const modal = document.getElementById('photoModal');
+        const modalImage = document.getElementById('modalImage');
+        const galleryItems = document.querySelectorAll('.gallery-item');
+
+        galleryItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const img = item.querySelector('img');
+                if (img) {
+                    modalImage.src = img.src;
+                    modalImage.alt = img.alt;
+                    modal.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                }
+            });
+        });
+
+        modal.addEventListener('click', () => {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('active')) {
+                modal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+    </script>
+</body>
+</html>
